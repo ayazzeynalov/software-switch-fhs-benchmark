@@ -1,0 +1,17 @@
+ehfrag bypass — frame-level proof  (measure/ehfrag_proof.sh)
+
+Guard: nft bridge rule `iifname <attacker-port> icmpv6 type 134 drop`, guard ON.
+Run: send one ehfrag rogue RA from the attacker; capture at the victim port; reassemble.
+
+  guard match counter : 0 packets        (the guard never matched ehfrag -> total bypass)
+  frames at victim    : 26
+  reassembly (scapy defragment6):
+     a COMPLETE rogue RA was delivered past the guard —
+     ICMPv6 type 134, rogue prefix fd00:dead:beef::, router lifetime 1800.
+
+Interpretation: the RFC 7113 ehfrag construction delivers a fully-formed, actionable rogue RA
+to the victim past the nft RA-guard (the ICMPv6 type is in a non-first fragment, so the guard
+never sees it). Only the victim's RFC 6980 enforcement (drop fragmented ND) prevents end-to-end
+compromise; an endpoint that does not enforce RFC 6980 would install the attacker as its
+default router. This is the concrete evidence behind the "switch guard is not self-sufficient"
+claim.

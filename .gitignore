@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.DS_Store
+venv/
+.venv/
+*.qcow2
+*.img
+# large raw captures — keep only curated samples
+data/pcap/*.pcap
+results/raw/
+*.log
+.azure_vm.json
+.azure_vm.err
+.vm_ip

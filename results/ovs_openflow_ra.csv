@@ -1,0 +1,15 @@
+platform,variant,guard,trials,crossed,took,guard_hits
+ovs-openflow,plain,off,20,20,20,0
+ovs-openflow,eh,off,20,20,0,0
+ovs-openflow,hbh,off,20,20,0,0
+ovs-openflow,rh,off,20,20,0,0
+ovs-openflow,2eh,off,20,20,0,0
+ovs-openflow,frag,off,20,20,0,0
+ovs-openflow,ehfrag,off,20,20,0,0
+ovs-openflow,plain,on,20,0,0,40
+ovs-openflow,eh,on,20,1,0,40
+ovs-openflow,hbh,on,20,0,0,40
+ovs-openflow,rh,on,20,0,0,40
+ovs-openflow,2eh,on,20,0,0,40
+ovs-openflow,frag,on,20,20,0,0
+ovs-openflow,ehfrag,on,20,20,0,0

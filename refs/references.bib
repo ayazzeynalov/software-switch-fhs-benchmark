@@ -1,0 +1,94 @@
+% Verified references. Items the lab notes marked abstract-only are to be read in full
+% before submission. Grey-literature (talks/whitepapers) use organisational authors to avoid
+% misattribution; confirm individual authorship from the source before final submission.
+
+@techreport{rfc4861,
+  author = {Narten, T. and Nordmark, E. and Simpson, W. and Soliman, H.},
+  title  = {{Neighbor Discovery for IP version 6 (IPv6)}},
+  number = {RFC 4861}, institution = {IETF}, year = {2007},
+  doi = {10.17487/RFC4861}, url = {https://www.rfc-editor.org/rfc/rfc4861}
+}
+
+@techreport{rfc4862,
+  author = {Thomson, S. and Narten, T. and Jinmei, T.},
+  title  = {{IPv6 Stateless Address Autoconfiguration}},
+  number = {RFC 4862}, institution = {IETF}, year = {2007},
+  doi = {10.17487/RFC4862}, url = {https://www.rfc-editor.org/rfc/rfc4862}
+}
+
+@techreport{rfc6980,
+  author = {Gont, F.},
+  title  = {{Security Implications of IPv6 Fragmentation with IPv6 Neighbor Discovery}},
+  number = {RFC 6980}, institution = {IETF}, year = {2013},
+  doi = {10.17487/RFC6980}, url = {https://www.rfc-editor.org/rfc/rfc6980}
+}
+
+@techreport{rfc7113,
+  author = {Gont, F.},
+  title  = {{Implementation Advice for IPv6 Router Advertisement Guard (RA-Guard)}},
+  number = {RFC 7113}, institution = {IETF}, year = {2014},
+  doi = {10.17487/RFC7113}, url = {https://www.rfc-editor.org/rfc/rfc7113}
+}
+
+@misc{vu855201,
+  author = {{CERT Coordination Center}},
+  title  = {{VU\#855201: IEEE 802.1Q / Layer-2 network filtering bypass via stacked
+            VLAN 0 and LLC/SNAP headers}},
+  year = {2021}, note = {CVE-2021-27853, -27854, -27861, -27862},
+  url = {https://kb.cert.org/vuls/id/855201}
+}
+
+@article{bull2016layer2,
+  author  = {Bull, Ronny L. and Matthews, Jeanna N.},
+  title   = {{Critical analysis of layer 2 network security in virtualised environments}},
+  journal = {International Journal of Communication Networks and Distributed Systems},
+  volume  = {17}, number = {3}, pages = {315--333}, year = {2016},
+  doi = {10.1504/IJCNDS.2016.080113}
+}
+
+@inproceedings{nam2020bastion,
+  author    = {Nam, Jaehyun and Lee, Seungsoo and Seo, Hyunmin and Porras, Phillip and
+               Yegneswaran, Vinod and Shin, Seungwon},
+  title     = {{BASTION: A Security Enforcement Network Stack for Container Networks}},
+  booktitle = {2020 USENIX Annual Technical Conference (USENIX ATC 20)},
+  pages     = {81--95}, year = {2020},
+  url = {https://www.usenix.org/conference/atc20/presentation/nam}
+}
+
+@misc{ernw2015fhsvirt,
+  author = {Werny, Christopher},
+  title  = {{IPv6 First Hop Security in Virtualized Environments}},
+  note   = {ERNW; TROOPERS IPv6 Security Summit (virtual switches broadly, incl. Hyper-V)},
+  year = {2015}, howpublished = {TROOPERS IPv6 Security Summit},
+  url = {https://troopers.de/}
+}
+
+@misc{ernw2017raguard,
+  author = {Eissa, Omar and Werny, Christopher},
+  title  = {{RA Guard Evasion Revisited (Whitepaper 62)}},
+  note   = {ERNW Whitepaper 62; targets Cisco RA Guard (not Open vSwitch)},
+  year = {2017},
+  url = {https://static.ernw.de/whitepaper/ERNW_Whitepaper62_RA_Guard_Evasion_Revisited_v1.0.signed.pdf}
+}
+
+@article{l2review2026,
+  author  = {Gupta, G. and Al-Khannak, R.},
+  title   = {{Trends in Layer 2 Security for Enterprise Local Area Networks: A 10-Year Comparative Review}},
+  journal = {AI, Computer Science and Robotics Technology (IntechOpen)},
+  year = {2026}, note = {Non-experimental review},
+  doi = {10.5772/acrt.20250094}
+}
+
+@misc{cve2026139281,
+  author = {{NIST National Vulnerability Database}},
+  title  = {{CVE-2026-139281: netfilter conntrack IPv6 fragment next-header offset
+            truncation leading to tuple desynchronisation}},
+  year = {2026}, url = {https://nvd.nist.gov/vuln/detail/CVE-2026-139281}
+}
+
+@misc{cve202552890,
+  author = {{GitHub Security Advisory}},
+  title  = {{CVE-2025-52890 (GHSA-p7fw-vjjm-2rwp): Incus nftables rule ordering permits
+            ARP/NDP before MAC/IP filtering}},
+  year = {2025}, url = {https://github.com/advisories/GHSA-p7fw-vjjm-2rwp}
+}

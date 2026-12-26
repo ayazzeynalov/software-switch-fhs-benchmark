@@ -1,0 +1,15 @@
+platform,variant,guard,trials,crossed,took,guard_hits
+linux-bridge-nft,plain,off,20,20,20,0
+linux-bridge-nft,eh,off,20,20,0,0
+linux-bridge-nft,hbh,off,20,20,0,0
+linux-bridge-nft,rh,off,20,20,0,0
+linux-bridge-nft,2eh,off,20,20,0,0
+linux-bridge-nft,frag,off,20,20,0,0
+linux-bridge-nft,ehfrag,off,20,20,0,0
+linux-bridge-nft,plain,on,20,0,0,40
+linux-bridge-nft,eh,on,20,0,0,40
+linux-bridge-nft,hbh,on,20,1,0,40
+linux-bridge-nft,rh,on,20,0,0,40
+linux-bridge-nft,2eh,on,20,0,0,40
+linux-bridge-nft,frag,on,20,20,0,40
+linux-bridge-nft,ehfrag,on,20,20,0,0

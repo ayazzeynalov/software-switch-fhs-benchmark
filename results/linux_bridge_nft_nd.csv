@@ -1,0 +1,5 @@
+platform,variant,guard,trials,crossed,poisoned,guard_hits
+linux-bridge-nft-nd,na,off,20,20,20,0
+linux-bridge-nft-nd,gna,off,20,20,20,0
+linux-bridge-nft-nd,na,on,20,0,0,100
+linux-bridge-nft-nd,gna,on,20,1,0,200
