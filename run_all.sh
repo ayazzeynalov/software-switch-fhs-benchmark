@@ -19,7 +19,7 @@ docker cp measure/platform_na_nft.sh  "$IMG:/root/na.sh"
 echo "[2/4] running campaigns (N=$N) — this takes a while"
 docker exec "$IMG" bash /root/vm.sh  "$N" > results/linux_bridge_nft_ra.csv
 docker exec "$IMG" bash /root/ovs.sh "$N" > results/ovs_openflow_ra.csv
-docker exec "$IMG" bash /root/arp.sh "$N" > results/linux_bridge_nft_arp.csv
+docker exec "$IMG" bash /root/arp.sh 100 > results/linux_bridge_nft_arp.csv   # fixed N=100: unguarded ARP is timing-sensitive at small N (paper §5.3/§7)
 docker exec "$IMG" bash /root/na.sh  "$N" > results/linux_bridge_nft_nd.csv
 
 echo "[3/4] figures (matplotlib runs in the container)"
@@ -32,5 +32,5 @@ docker exec "$IMG" bash -lc 'cd /root && REPO=/root python3 plot.py'
 docker cp "$IMG:/root/results/figures/." results/figures/
 
 echo "[4/4] confidence intervals"
-python3 analysis/stats.py || echo "(install python3 or run analysis/stats.py in the container)"
+python3 analysis/stats.py | tee results/stats_ci.txt || echo "(install python3 or run analysis/stats.py in the container)"
 echo "done. CSVs + figures are in results/."

@@ -99,22 +99,36 @@ blocked only by the victim's RFC 6980. Two clean CSVs committed. Next: ARP/DAI c
 
 ## 2026-12-25 (late) — second control: ARP poisoning / nft DAI (Linux bridge)
 results/linux_bridge_nft_arp.csv. Modern Linux resists unsolicited ARP overwrite
-(poisoned 0-1/6 even unguarded); nft DAI binding drops spoofed ARP at the switch
+(poisoned 0-1/6 even unguarded) [RETRACTED 2026-12-27 — N=100 shows 79-93/100 poisoned; see
+correction below]; nft DAI binding drops spoofed ARP at the switch
 (guard_hits 30/60). Method generalises to ARP. Next: figures + paper skeleton + bib.
 
 ## 2026-12-25 (night2) — expanded RA variants + NA/ND control
 Survived a laptop sleep with no data loss (container Up, campaign completed). Expanded RA
 (N=8) adds rh, 2eh: nft walks both and drops them; only ehfrag bypasses (hits=0). New ND
 control (linux_bridge_nft_nd.csv): plain NA poisons the Linux victim 6/6 (IPv6 ND is
-vulnerable where IPv4 ARP was not — a clean asymmetry); nft ND guard blocks it. Next: OVS
+vulnerable where IPv4 ARP was not — a clean asymmetry [RETRACTED 2026-12-27 — see correction
+below; IPv4 ARP also poisons at N=100]); nft ND guard blocks it. Next: OVS
 expanded variants, larger N, coverage matrix integration.
 
 ## 2026-12-25 (night2) — N=20 consolidated; paper + figures updated
 All four controls re-run at N=20 (survived a laptop sleep; container ran independently).
 Headline confirmed at N=20: ehfrag bypasses both nft and OVS RA-guards (guard_hits=0);
-IPv6 ND poisons 20/20 while IPv4 ARP poisons 0/20 (clean asymmetry). Occasional 1/20 cells
+IPv6 ND poisons 20/20 while IPv4 ARP poisons 0/20 (clean asymmetry [RETRACTED 2026-12-27 — see
+correction below; IPv4 ARP poisons 79-93/100 at N=100]). Occasional 1/20 cells
 are reset-timing races (Wilson CI [0.01,0.24], ~0). Promoted *_n20.csv to canonical names;
 regenerated figures (ra_guard_bypass.png, control_endtoend.png); updated paper §5 (N=20 +
 RQ1 coverage subsection) and results/README; added analysis/stats.py (Wilson CIs) ->
 results/stats_ci.txt; reproducibility via run_all.sh + REPRODUCE.md. Coverage matrix from
 official vendor docs in notes/coverage_matrix.md.
+
+## 2026-12-27 — correction: ARP "asymmetry" retracted after N=100 re-run
+Re-ran the full campaign (./run_all.sh 20), then the ARP control at N=100. The earlier
+"IPv4 ARP resists / clean IPv4<->IPv6 asymmetry (0/20)" reading does NOT reproduce: at N=100 the
+unguarded Linux victim is poisoned 79/100 (reply) and 93/100 (garp), even at the default
+arp_accept=0. The 0/20 was an artefact of tiny N and the flush->learn->spoof trial timing. RA
+ehfrag bypass (guard_hits=0 on nft and OVS), the nft/OVS frag differential, ND NA-Override
+20/20, and DAI/ND-guard ON (0 poisoned) all reproduced. Action: dropped the asymmetry claim
+from the abstract, §5.3, §6 and conclusion; §5.3 now reports ARP at N=100; set the harness to
+arp_accept=0; run_all.sh pins ARP at N=100 and writes stats_ci.txt. The RA-guard ehfrag result
+(the paper's core) is unaffected.

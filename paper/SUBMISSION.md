@@ -66,7 +66,8 @@ extent and purpose of AI use to be declared and prohibits listing AI as an autho
 > We submit a reproducible measurement study of first-hop security on software switches. We
 > show that modern nftables- and Open vSwitch-based RA guards resist the classic single
 > extension-header evasion but are bypassed by an RFC 7113 extension-header-plus-fragmentation
-> packet, and that endpoint RFC 6980 enforcement is the only remaining backstop. We report an
-> IPv4/IPv6 asymmetry (ARP poisoning resisted, IPv6 ND poisoning succeeds) and release a lab
-> and one-command reproduction. We believe this updates a decade-old picture of software-switch
+> packet, and that endpoint RFC 6980 enforcement is the only remaining backstop. We show that
+> an unsolicited IPv6 Neighbor Advertisement with the Override flag poisons a current Linux host
+> in every trial, so the (equally bypassable) switch-side ND guard is load-bearing, and release
+> a lab and one-command reproduction. We believe this updates a decade-old picture of software-switch
 > FHS and is of practical interest to operators of virtualised and container networks.

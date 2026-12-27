@@ -1,5 +1,5 @@
 platform,variant,guard,trials,crossed,poisoned,guard_hits
-linux-bridge-nft-arp,reply,off,20,20,0,0
-linux-bridge-nft-arp,garp,off,20,20,0,0
-linux-bridge-nft-arp,reply,on,20,0,0,100
-linux-bridge-nft-arp,garp,on,20,1,0,200
+linux-bridge-nft-arp,reply,off,100,100,79,0
+linux-bridge-nft-arp,garp,off,100,100,93,0
+linux-bridge-nft-arp,reply,on,100,1,0,500
+linux-bridge-nft-arp,garp,on,100,0,0,1000

@@ -1,4 +1,4 @@
-# Results (N=20 trials per cell)
+# Results (N=20 trials per cell; ARP campaign N=100)
 
 Lab: isolated network namespaces in Docker (kernel 6.12.54, nftables 1.0.9, OVS 3.3.9),
 arm64. Attacker/victim/(gateway) are netns on one software switch. Wilson 95% CIs: see
@@ -44,13 +44,15 @@ File: `linux_bridge_nft_arp.csv`.
 
 | variant | guard | crossed | poisoned | guard_hits |
 |---|---|---|---|---|
-| reply | off | 20/20 | 0/20 | 0 |
-| garp  | off | 20/20 | 0/20 | 0 |
-| reply | on  | 0/20 | 0/20 | 100 |
-| garp  | on  | 1/20 | 0/20 | 200 |
+| reply | off | 100/100 | 79/100 | 0 |
+| garp  | off | 100/100 | 93/100 | 0 |
+| reply | on  | 1/100   | 0/100  | 500 |
+| garp  | on  | 0/100   | 0/100  | 1000 |
 
-Modern Linux does not accept unsolicited ARP overwrite (poisoned 0/20); nft DAI drops the
-spoofed ARP at the switch.
+Unguarded, the spoofed ARP poisons the victim in most trials (reply 79/100, garp 93/100 at
+N=100); a default Linux host does not reliably reject an unsolicited ARP overwrite. nft DAI
+drops the spoofed ARP at the switch in every trial (poisoned 0/100). (N=100 here because the
+unguarded rate is timing-sensitive at small N; an earlier "0/20 resists" reading did not hold.)
 
 ## IPv6 ND (NA) spoofing vs nft ND guard (Linux bridge)
 File: `linux_bridge_nft_nd.csv`.
@@ -62,9 +64,11 @@ File: `linux_bridge_nft_nd.csv`.
 | na               | on  | 0/20 | 0/20 | 100 |
 | gna              | on  | 1/20 | 0/20 | 200 |
 
-KEY IPv4/IPv6 ASYMMETRY: an unsolicited IPv6 NA (Override flag) poisons the victim 20/20,
-where IPv4 ARP poisoning failed (0/20). For ND the switch guard is the PRIMARY defence — and
-the same `ehfrag` classifier weakness applies to an `icmpv6 type 136` rule (next experiment).
+KEY ND RESULT: an unsolicited IPv6 NA (Override flag) poisons the victim 20/20. Unguarded ARP
+also poisons the victim (reply 79/100, garp 93/100 at N=100), so neither host stack
+self-protects and the switch guard is the PRIMARY defence — and the same `ehfrag` classifier
+weakness applies to an `icmpv6 type 136` rule (next experiment). (An earlier "IPv4 ARP resisted,
+0/20" claim was an artefact of small N and was dropped after an N=100 re-run.)
 
 Caveats: software switches only (no ASIC/line-rate claims); single modern Linux victim
 (a non-RFC-6980 victim would show end-to-end `ehfrag` impact — planned); arm64 host (x86

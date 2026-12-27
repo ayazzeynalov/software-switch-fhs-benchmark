@@ -20,9 +20,10 @@ Lab is an isolated local Docker container (`l2lab`); all hosts are network names
      enforcement prevents end-to-end compromise — the switch guard is not self-sufficient.
   3. nftables vs OVS differ on naive `frag` (nft drops the first fragment; OVS matches no
      fragment at all).
-  4. **IPv4/IPv6 asymmetry:** a modern Linux victim resists ARP poisoning (0/20) but is
-     poisoned by every unsolicited IPv6 NA (20/20) — for ND the switch guard is the primary
-     defence.
+  4. **IPv6 ND poisoning:** an unsolicited IPv6 NA with the Override flag poisons the Linux
+     victim in every trial (20/20); unguarded ARP poisons it too (79-93/100 at N=100) — for ND
+     the switch guard is the primary defence. (An earlier "IPv4 resists ARP, 0/20" claim did
+     not survive the N=100 re-run and was dropped.)
 - **RQ1 coverage matrix** from official vendor docs (`notes/coverage_matrix.md`): no software
   switch ships native turnkey FHS; it reduces to nft/ebtables/OpenFlow.
 - **Draft paper** (`paper/paper.md`), **bibliography** (`refs/references.bib`, citations

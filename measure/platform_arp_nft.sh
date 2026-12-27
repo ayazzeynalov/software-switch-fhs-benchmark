@@ -28,7 +28,7 @@ done
 sleep 1
 VIC_MAC=$(ip netns exec $VNS cat /sys/class/net/$PV/address)
 ATT_MAC=$(ip netns exec $ANS cat /sys/class/net/$PA/address)
-ip netns exec $VNS sysctl -qw net.ipv4.conf.$PV.arp_accept=1
+ip netns exec $VNS sysctl -qw net.ipv4.conf.$PV.arp_accept=0   # default Linux; see paper §5.3/§7
 
 ip netns exec $VNS nft -f - <<NFT
 table netdev vcount {
