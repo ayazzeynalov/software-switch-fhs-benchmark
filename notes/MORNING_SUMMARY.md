@@ -1,4 +1,10 @@
-# Morning summary (night 2) — 2026-12-25
+# Historical morning summary (night 2) — 2026-12-25
+
+For the reviewed current scope and outstanding checks, see `../PROJECT_STATUS.md`.
+This session summary is retained as a historical record; its N=20 wording predates
+the ARP N=100 correction, and its literature claims have not been independently rechecked.
+Its explanation of endpoint RA rejection is also superseded by the packet-validity
+limitation in `../PROJECT_STATUS.md`.
 
 Everything below is committed to local git. **Nothing pushed anywhere. No money spent.**
 Lab is an isolated local Docker container (`l2lab`); all hosts are network namespaces.

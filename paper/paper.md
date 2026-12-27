@@ -2,8 +2,8 @@
 
 **Author:** Ayaz Zeynalov, Tallinn University of Technology
 **Status:** DRAFT / work in progress. Results use N=20 trials per cell (the ARP
-campaign N=100); numbers and scope will be extended before submission. AI assistance (Claude) was used for lab
-automation, scripting and drafting; see Acknowledgements.
+campaign N=100). The measured scope is two filtering backends and four campaigns.
+Submission checks remain open; see `../PROJECT_STATUS.md`. AI assistance is described in Acknowledgements.
 
 ## Abstract
 Layer-2 first-hop security (FHS) controls — RA Guard, DHCPv6 Guard, Dynamic ARP Inspection,
@@ -14,16 +14,16 @@ software switches predates these stacks (ERNW, 2015–2017). We build a small, f
 reproducible lab and re-measure two questions: (RQ1) which FHS controls can actually be
 enforced on each software switch, and (RQ2) which classic IPv6/L2 evasion techniques still
 get a forged Router Advertisement (RA) or ARP past them. We find that modern software-switch
-RA-guards (nftables bridge and Open vSwitch OpenFlow) are markedly more robust than the
-2015-era hardware guards: both block the plain attack and both parse through a single IPv6
-extension header. However, an RFC 7113 extension-header-plus-fragmentation packet (we call it
+RA-guard rules (nftables bridge and Open vSwitch OpenFlow) match the plain attack
+and the tested single IPv6 extension-header variants. However, an RFC 7113 extension-header-plus-fragmentation packet (we call it
 *ehfrag*) bypasses both guards completely — the ICMPv6 type is never visible to the switch
-classifier. End-to-end compromise is averted on a current Linux victim only because the
-victim independently drops such packets (RFC 6980); the switch guard is therefore *not
-self-sufficient*. We also find that no software switch ships native first-hop security (it is hand-built on
-nftables/ebtables/OpenFlow), and that an unsolicited IPv6 Neighbor Advertisement with the
-Override flag poisons a current Linux victim in every trial — so the (equally bypassable)
-switch-side guard is the practical ND defence.
+classifier in the recorded trials. The Linux victim does not install rogue RA state.
+A packet-validity issue identified during review prevents attributing that outcome solely
+to fragment rejection; the RA campaign needs validation before stronger endpoint claims. A documentation review describes the
+configuration options on additional platforms, which were not tested directly. In the ND
+campaign, unsolicited Neighbor Advertisements with the Override flag poison the victim
+in 20/20 unguarded trials per variant; no poisoning is recorded with the tested ND rule enabled.
+An evasion of that ND rule has not been demonstrated.
 We release the lab, attack library and data for reproduction.
 
 ## 1. Introduction
@@ -43,8 +43,8 @@ is a decade old. This paper provides a current, reproducible measurement.
   victim *accepts* it end-to-end.
 - Evidence that modern nftables- and OpenFlow-based RA-guards resist the classic single
   extension-header evasion, but that an RFC 7113 extension-header + fragmentation packet
-  bypasses both; and that the residual end-to-end protection comes from the endpoint
-  (RFC 6980), not the switch.
+  crosses both with zero guard matches in the recorded data. The cause of endpoint
+  rejection remains unresolved.
 
 ## 2. Background and threat model
 IPv6 hosts autoconfigure from Router Advertisements (RFC 4861/4862); a forged RA yields a
@@ -122,43 +122,48 @@ Override flag; gratuitous NA).
 - `guard_hits` — packets the switch guard rule actually matched; 0 means the guard never saw
   the attack (a true switch-level bypass).
 
-Trials redeploy state between repetitions; N=20 per cell with Wilson 95% CIs
-(`analysis/stats.py`). Trial order is not randomised yet (future work).
+The topology is created once per campaign. Between trials, the harness resets relevant
+victim state and counters, and reinstalls or removes the guard; it does not recreate every
+namespace for each trial. RA and ND use N=20 per cell, and ARP uses N=100. Wilson 95% CIs
+are computed by `analysis/stats.py`. Trial order is fixed, not randomised.
+The `crossed` counter matches any frame with the attacker MAC, rather than a unique test
+packet. Background frames can therefore contribute to this metric. The committed CSVs
+contain aggregate counts, not a per-trial packet-capture record.
 
-## 5. Results (N=20 trials per cell; Wilson 95% CIs via `analysis/stats.py`)
+## 5. Results (RA/ND N=20; ARP N=100; Wilson 95% CIs via `analysis/stats.py`)
 
 ### 5.1 Coverage (RQ1): which platforms even offer FHS?
-From official documentation (full matrix in `notes/coverage_matrix.md`): **no platform ships
-any FHS control enabled by default.** The software switches — Linux bridge+nftables, Open
-vSwitch, VyOS, Incus, libvirt `nwfilter` — expose **no native, turnkey FHS feature** (RA Guard,
-DHCPv6 Guard, ND inspection, DAI, IP Source Guard); protection must be hand-built on
-nftables/ebtables/OpenFlow, or is limited to per-port MAC/isolation knobs (Incus and libvirt
-add opt-in anti-spoofing, off by default). Named FHS features appear only on the full NOSes
-(Cumulus, Arista EOS, Cisco NX-OS), and even there every control is opt-in. Because VyOS, Incus
-and libvirt enforcement all reduce to nftables/ebtables underneath, the packet-level results
-below (nftables and OVS) transfer across the software-switch family at the enforcement layer;
-Cumulus/Arista/Cisco additionally depend on ASIC behaviour we do not test.
+The documentation review in `notes/coverage_matrix.md` distinguishes named FHS controls,
+general filtering rules, and opt-in anti-spoofing settings. Linux bridge/nftables and OVS
+provide the filtering mechanisms used in this experiment; the tested guards are hand-written
+rules. The matrix also discusses VyOS, Incus, libvirt and hardware-oriented NOSes.
+Those entries are a documentation survey, not experimental coverage, and require a final
+source check before publication. Shared backends do not establish identical behaviour:
+generated rules, hooks, ordering and versions can differ. The experiments below apply to
+the specific nftables and OVS rules tested here, not to untested product configurations.
 
 ### 5.2 RA Guard, guard ON (figure ra_guard_bypass.png)
 
 | variant | nft crossed | nft guard_hits | OVS crossed | OVS guard_hits |
 |---|---|---|---|---|
-| plain  | 0/20 | 40 | 0/20 | 40 |
-| eh     | 0/20 | 40 | 1/20 | 40 |
-| hbh    | 1/20 | 40 | 0/20 | 40 |
-| rh     | 0/20 | 40 | 0/20 | 40 |
-| 2eh    | 0/20 | 40 | 0/20 | 40 |
-| frag   | 20/20 | 40 | 20/20 | 0 |
+| plain | 0/20 | 40 | 0/20 | 40 |
+| eh | 1/20 | 40 | 1/20 | 40 |
+| hbh | 0/20 | 40 | 0/20 | 40 |
+| rh | 0/20 | 40 | 0/20 | 40 |
+| 2eh | 0/20 | 40 | 0/20 | 40 |
+| frag | 20/20 | 40 | 20/20 | 0 |
 | ehfrag | 20/20 | 0 | 20/20 | 0 |
 
-(The occasional 1/20 is a timing race near trial reset; Wilson 95% CI [0.01, 0.24], i.e.
-consistent with 0.) With the guard OFF, the plain RA is accepted by the victim (20/20); every
-non-plain variant crosses but the victim rejects it (0/20) — the modern Linux stack enforces
-RFC 6980 / strict ND.
+(For 1/20, the rounded Wilson 95% CI is [0.01, 0.24], which excludes zero.
+Timing effects and background frames are possible explanations for isolated counts, but
+these aggregate data do not establish the cause. Packet-level validation is still needed.) With the guard OFF, the plain RA is accepted by the victim (20/20); every
+non-plain variant crosses but the victim rejects it (0/20) — the recorded Linux victim does not accept those variants. RFC 6980 concerns
+fragmented ND. The previous packet review found Hop Limit 64 in non-plain variants,
+compared with 255 in the plain RA. Packet validity is therefore a confounding factor; these
+results do not isolate the endpoint's fragment-handling behaviour.
 
 Readings: (1) both guards block the plain attack and parse through single and stacked
-extension headers (eh/hbh/rh/2eh dropped, guard_hits=40); the 2015-era single-EH evasion no
-longer works. (2) Under naive fragmentation, nftables still matches and drops the type-bearing
+extension headers (eh/hbh/rh/2eh dropped, guard_hits=40); the tested single-EH variants are matched by these rules. (2) Under naive fragmentation, nftables still matches and drops the type-bearing
 first fragment (guard_hits=40), whereas OVS OpenFlow matches no fragment at all (guard_hits=0)
 — OVS is more exposed. (3) The RFC 7113 `ehfrag` variant bypasses *both* guards (guard_hits=0): the ICMPv6
 type is in a non-first fragment, invisible to the classifier.
@@ -175,8 +180,9 @@ type is in a non-first fragment, invisible to the classifier.
 With no guard the spoofed ARP poisons the victim's cache in most trials (reply 79/100, Wilson
 95% CI [0.70, 0.86]; garp 93/100, [0.86, 0.97]): a default Linux host does *not* reliably
 reject an unsolicited ARP overwrite in this setup, so ARP poisoning is a live threat the switch
-must stop. The hand-rolled nft DAI binding drops the spoofed ARP at the switch in every trial
-(poisoned 0/100; guard_hits > 0, crossed -> 0). This campaign is run at N=100 because the
+must stop. With the static nftables ARP filter enabled, no cache poisoning is recorded in 100 trials
+per variant. Guard counters record drops; one reply trial has a nonzero source-MAC ingress
+count. This is a static gateway-IP filter, not a full DHCP-snooping-backed DAI implementation. This campaign is run at N=100 because the
 unguarded outcome is timing-sensitive and unstable at small N (see §7).
 
 ### 5.4 IPv6 Neighbor Advertisement spoofing (Linux bridge), N=20
@@ -185,26 +191,25 @@ unguarded outcome is timing-sensitive and unstable at small N (see §7).
 |---|---|---|---|---|
 | na (unicast)     | off | 20/20 | 20/20 | 0 |
 | gna (gratuitous) | off | 20/20 | 20/20 | 0 |
-| na               | on  | 0/20 | 0/20 | 100 |
-| gna              | on  | 1/20 | 0/20 | 200 |
+| na | on | 1/20 | 0/20 | 100 |
+| gna | on | 0/20 | 0/20 | 200 |
 
 An unsolicited NA with the Override flag poisons the victim's neighbour cache in every trial
 (20/20) with no guard; the nft ND guard (drop NA from the untrusted port) blocks it.
 
 ## 6. Discussion
-The headline is a reversal of the 2015 picture *at the switch*, with a sharp caveat. Modern
-software-switch guards are far better than the hardware guards of a decade ago: they walk
-extension headers and (for nftables) even match the first fragment. But the RFC 7113
-extension-header-plus-fragmentation construction still defeats both guards completely. The
-only reason this is not an end-to-end rogue-router compromise in our lab is that the victim's
-own stack enforces RFC 6980. In other words, the switch-level RA-guard is **not
-self-sufficient** — it silently depends on endpoint hardening. Any endpoint that does not
-enforce RFC 6980 (older, embedded or non-Linux stacks) remains exploitable past either guard.
+The tested rules match the unfragmented extension-header variants, and nftables also
+matches the type-bearing first fragment of the naive fragmented variant. This is a
+comparison of the present rules, not a controlled comparison with historical hardware.
+The recorded `ehfrag` trials show traffic crossing both guards without matches. They do
+not establish successful rogue-router installation, or isolate why the endpoint rejects
+the packets. The Hop Limit discrepancy must be resolved before drawing that conclusion.
 
 A frame-level reassembly check (`measure/ehfrag_proof.sh`) makes this concrete: with the guard
 ON and its match counter at 0, the fragments that cross reassemble into a *complete* rogue RA
 at the victim port (ICMPv6 type 134, rogue prefix, 1800 s lifetime). The guard delivered a
-fully-formed malicious RA; only the victim's RFC 6980 enforcement prevented exploitation.
+reassembled RA structure. Reassembly alone does not establish that the packet satisfies
+all endpoint validation checks or that RFC 6980 is the cause of rejection.
 
 The nft-vs-OVS difference on naive fragmentation also shows that "has an RA-guard" is not a
 binary: the classifier's fragment handling matters. (Open vSwitch matches no fragment at all,
@@ -215,42 +220,46 @@ A second theme concerns IPv6 Neighbor Discovery. A current Linux victim accepts 
 Neighbor Advertisement with the Override flag and is poisoned in every trial (§5.4); unguarded
 ARP poisons it too (§5.3). Neither host stack self-protects, so the switch-side guard is the
 *primary* control, not a backstop — and the same extension-header and fragmentation classifier
-weaknesses demonstrated for RA Guard apply directly to an `icmpv6 type 136` ND rule. This is the
-more worrying combination: a bypassable switch guard in front of an endpoint that does not
-self-protect. (ND-guard evasion with an `ehfrag`-style NA is the next experiment.)
+weaknesses demonstrated for RA Guard motivate testing an `icmpv6 type 136` ND rule.
+An extension-header/fragmentation bypass of the ND guard has not been measured here and
+should be treated as a hypothesis, not a demonstrated result.
 
 ## 7. Limitations and threats to validity
 Software switches only; we make no claim about hardware ASIC FHS or line-rate behaviour. The
-victim is a current Linux stack, so `ehfrag` and the other fragmented/EH variants are dropped
-end-to-end by RFC 6980; measuring a victim that does *not* enforce RFC 6980 (an older, embedded
-or non-Linux stack) is the key next step to quantify real end-to-end impact. Results are N=20
-per cell with Wilson 95% CIs (the ARP campaign N=100); the occasional 1/20 cells are
-reset-timing races whose CIs include 0, and trial order is not yet randomised. The unguarded
+victim is a single Linux stack. A previous review found inconsistent Hop Limits between
+plain and non-plain RA variants. No corrected campaign has been recorded, so the observed
+endpoint rejection cannot be attributed solely to RFC 6980. Packet validity and endpoint
+behaviour need separate validation. Results are N=20
+per cell with Wilson 95% CIs (the ARP campaign N=100). Isolated nonzero ingress counts
+need packet-level validation; their cause is not established by the aggregate data.
+Trial order is not randomised, trials share a topology, and the intervals assume independent
+Bernoulli trials; the effect of temporal dependence has not been assessed. The unguarded
 ARP outcome in particular proved timing-sensitive and unstable at small N — an artefact of the
 flush-then-learn-then-spoof trial structure — so we raise that campaign to N=100 and do not
 claim that the host reliably resists ARP poisoning. The host is a container on an arm64 kernel
 (6.12 LinuxKit); an x86 cross-check is planned (the nftables/OVS/scapy stack is
 architecture-independent, so we expect parity). Attacker-tool fidelity (scapy) and exact
-software versions are pinned and reported. We exercised two filtering backends (nftables,
+software versions are reported, but the installation commands do not pin exact package versions. We exercised two filtering backends (nftables,
 OpenFlow); VyOS/Incus/libvirt reduce to these (§5.1) but were not driven directly, and
 Cumulus/Arista/Cisco depend on ASIC behaviour we did not test.
 
 ## 8. Conclusion and future work
-A reproducible benchmark shows that modern software-switch RA-guards (nftables, Open vSwitch)
-resist the classic single and stacked extension-header evasion but are bypassed by RFC 7113
-extension-header + fragmentation, with endpoint RFC 6980 enforcement as the only backstop; that
-no software switch offers native first-hop security (RQ1); and that IPv6 ND spoofing with the
-Override flag poisons a modern Linux host in every trial, making the ND switch-guard
-load-bearing. The operational lesson: do not rely on a hand-written RA/ND guard alone — pair it
-with full extension-header parsing and fragment reassembly at the switch, and RFC 6980
-enforcement at endpoints. Next: a non-RFC-6980 victim (end-to-end `ehfrag`); DHCPv6 Guard; the
-VLAN 0 / LLC-SNAP vector (VU#855201); and an x86 cross-check.
+The recorded experiments compare minimal nftables and OpenFlow RA guards on two
+software-switch backends. Both match the tested unfragmented extension-header variants;
+the `ehfrag` construction crosses both with zero guard matches. The Linux victim does
+not install rogue RA state for that construction. Separately, unguarded ARP and NA
+poisoning succeed in the recorded trials, while the tested static ARP and ND filters
+prevent recorded cache poisoning. These results concern the rules, versions and victim
+used here; they do not establish a bypass of every RA/ND protection configuration.
+
+Further work includes packet-level validation of isolated ingress counts, independent
+replication, a hardened-rule comparison, DHCPv6 Guard, VLAN 0/LLC-SNAP, an x86 cross-check,
+and validation of RA packet fields and endpoint rejection. An ND-guard evasion remains untested.
 
 ## Acknowledgements
-Lab automation, scripting and a first draft were produced with AI assistance (Claude); the
-author designed the study, verified and interpreted all results, and is responsible for the
-content. Use of AI will be disclosed per the target venue's policy.
+Claude (Anthropic) assisted with experimental scripts, processing results, and preparing the report. I take responsibility for the project and its conclusions.
+Codex assisted with documentation review and editing.
 
 ## Reproducibility
-All code (attack library, per-platform harnesses), configurations, and raw CSVs are in the
+All code (attack library, per-platform harnesses), configurations, and aggregate measurement CSVs are in the
 repository; `RESEARCH_PLAN.md` gives the protocol and `notes/LAB_NOTEBOOK.md` the run log.

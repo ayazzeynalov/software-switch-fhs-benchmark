@@ -23,20 +23,26 @@ docker exec l2lab bash -lc 'mkdir -p /var/run/openvswitch /etc/openvswitch; \
 ```bash
 ./run_all.sh 20
 ```
-This syncs the scripts, runs all four campaigns at N=20, regenerates the figures, and prints
-Wilson 95% confidence intervals. Outputs land in `results/` (CSVs and `figures/`).
+This syncs the scripts, runs the two RA campaigns and the ND campaign at N=20 per cell,
+runs ARP at a fixed N=100, regenerates the figures, and saves Wilson 95% confidence
+intervals to `results/stats_ci.txt`. The argument changes RA/ND trial counts only. Outputs land in `results/` (CSVs and `figures/`).
 
 ## 3. Run a single control by hand
 ```bash
 docker exec l2lab bash /root/vm.sh  20   # RA Guard on Linux bridge + nftables
 docker exec l2lab bash /root/ovs.sh 20   # RA Guard on Open vSwitch (OpenFlow)
-docker exec l2lab bash /root/arp.sh 20   # ARP poisoning vs nft DAI
+docker exec l2lab bash /root/arp.sh 100   # ARP poisoning vs nft DAI
 docker exec l2lab bash /root/na.sh  20   # IPv6 ND (NA) spoofing vs nft ND guard
 ```
 
-## Software versions (pin for the paper)
+The commands above assume the scripts have already been synced by `run_all.sh`.
+Running the campaigns overwrites the canonical CSVs and figures; save a copy first if needed.
+
+## Recorded software versions
 Ubuntu 24.04 container; kernel 6.12.54 (LinuxKit); nftables 1.0.9; Open vSwitch 3.3.9;
-scapy 2.5.0. Host: Apple M2 (arm64). Cross-architecture check: see the x86 note in the paper.
+scapy 2.5.0. Host: Apple M2 (arm64). The x86 cross-check has not been performed.
+The install commands use repository packages, not exact version pins; record the versions
+in a new environment before comparing results. This documentation review did not rerun the lab.
 
 ## Teardown
 ```bash

@@ -1,5 +1,9 @@
 # Research plan
 
+This is the original proposed scope, not a completion report. See `PROJECT_STATUS.md`
+for implemented experiments and remaining work. Literature and novelty claims below
+need source verification before submission.
+
 Working title: *Does the Switch Still Guard? A Reproducible Coverage and Evasion
 Benchmark of First-Hop Security on Software Switches (2026).*
 

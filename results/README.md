@@ -8,12 +8,11 @@ EH/fragmentation); `took`/`poisoned` (victim installed the rogue state — end-t
 `guard_hits` (packets the switch guard rule matched; 0 = total switch-level bypass).
 
 ## RQ1 — Coverage (from official docs, `../notes/coverage_matrix.md`)
-No platform ships any FHS control ON by default. **Software switches** (Linux bridge+nftables,
-Open vSwitch, VyOS, Incus, libvirt nwfilter) have **no native turnkey FHS** — it is hand-built
-on nftables/ebtables/OpenFlow, or limited to per-port MAC/isolation (Incus/libvirt add opt-in
-anti-spoofing, off by default). Named FHS features exist only on full NOSes (Cumulus, Arista
-EOS, Cisco NX-OS), all opt-in. VyOS/Incus/libvirt enforcement reduces to nftables/ebtables, so
-the packet tests below generalise across that family.
+The matrix surveys named FHS controls, configurable filtering and anti-spoofing options.
+Only Linux bridge/nftables and Open vSwitch/OpenFlow were tested experimentally.
+VyOS/Incus/libvirt entries describe documentation, not measured behaviour; a shared backend
+does not prove that these results transfer to their generated rules. Product-coverage claims
+still need a final source check before submission.
 
 ## RQ2 — RA Guard (guard ON), nftables vs Open vSwitch
 File: `linux_bridge_nft_ra.csv`, `ovs_openflow_ra.csv`. Guard: drop ICMPv6 type 134 from the
@@ -21,23 +20,27 @@ attacker port (nft bridge rule / OpenFlow `icmp_type=134`).
 
 | variant | nft crossed | nft hits | OVS crossed | OVS hits |
 |---|---|---|---|---|
-| plain  | 0/20 | 40 | 0/20 | 40 |
-| eh     | 0/20 | 40 | 1/20 | 40 |
-| hbh    | 1/20 | 40 | 0/20 | 40 |
-| rh     | 0/20 | 40 | 0/20 | 40 |
-| 2eh    | 0/20 | 40 | 0/20 | 40 |
-| frag   | 20/20 | 40 | 20/20 | 0 |
+| plain | 0/20 | 40 | 0/20 | 40 |
+| eh | 1/20 | 40 | 1/20 | 40 |
+| hbh | 0/20 | 40 | 0/20 | 40 |
+| rh | 0/20 | 40 | 0/20 | 40 |
+| 2eh | 0/20 | 40 | 0/20 | 40 |
+| frag | 20/20 | 40 | 20/20 | 0 |
 | ehfrag | 20/20 | 0 | 20/20 | 0 |
 
 Guard OFF: plain accepted by victim (20/20 took); eh/hbh/rh/2eh/frag/ehfrag cross but the
-victim rejects them (0/20 took) — modern Linux enforces RFC 6980 / strict ND. (1/20 cells are
-a reset-timing race; Wilson CI [0.01, 0.24], consistent with 0.)
+victim does not install rogue RA state (0/20 took). The previous packet review found
+Hop Limit 64 in non-plain variants and 255 in the plain RA. These measurements therefore
+do not isolate fragment rejection or explain the endpoint result. (For 1/20, the rounded Wilson CI is [0.01, 0.24] and excludes zero. The source-MAC
+counter can include background frames. Timing or background traffic are hypotheses;
+aggregate counts alone do not identify the cause.)
 
 Findings: (1) both guards block `plain` and walk single/stacked extension headers
 (eh/hbh/rh/2eh dropped, hits=40). (2) Naive `frag`: nftables drops the type-bearing first
 fragment (hits=40) while OVS matches no fragment at all (hits=0) — OVS more exposed. (3) RFC
 7113 `ehfrag` (type in a non-first fragment) bypasses BOTH guards (hits=0). End-to-end impact
-is blocked only by the victim's RFC 6980; the switch guard is not self-sufficient.
+was not observed. The packet-validity issue prevents attributing endpoint rejection
+solely to RFC 6980.
 
 ## ARP cache poisoning vs nft DAI (Linux bridge)
 File: `linux_bridge_nft_arp.csv`.
@@ -50,8 +53,8 @@ File: `linux_bridge_nft_arp.csv`.
 | garp  | on  | 0/100   | 0/100  | 1000 |
 
 Unguarded, the spoofed ARP poisons the victim in most trials (reply 79/100, garp 93/100 at
-N=100); a default Linux host does not reliably reject an unsolicited ARP overwrite. nft DAI
-drops the spoofed ARP at the switch in every trial (poisoned 0/100). (N=100 here because the
+N=100); a default Linux host does not reliably reject an unsolicited ARP overwrite. The static nftables ARP filter records guard hits and no poisoning (0/100 per variant);
+one guarded reply trial has a nonzero ingress count. This filter is not full dynamic DAI. (N=100 here because the
 unguarded rate is timing-sensitive at small N; an earlier "0/20 resists" reading did not hold.)
 
 ## IPv6 ND (NA) spoofing vs nft ND guard (Linux bridge)
@@ -61,15 +64,16 @@ File: `linux_bridge_nft_nd.csv`.
 |---|---|---|---|---|
 | na (unicast)     | off | 20/20 | 20/20 | 0 |
 | gna (gratuitous) | off | 20/20 | 20/20 | 0 |
-| na               | on  | 0/20 | 0/20 | 100 |
-| gna              | on  | 1/20 | 0/20 | 200 |
+| na | on | 1/20 | 0/20 | 100 |
+| gna | on | 0/20 | 0/20 | 200 |
 
-KEY ND RESULT: an unsolicited IPv6 NA (Override flag) poisons the victim 20/20. Unguarded ARP
+ND result: an unsolicited IPv6 NA (Override flag) poisons the victim 20/20. Unguarded ARP
 also poisons the victim (reply 79/100, garp 93/100 at N=100), so neither host stack
-self-protects and the switch guard is the PRIMARY defence — and the same `ehfrag` classifier
-weakness applies to an `icmpv6 type 136` rule (next experiment). (An earlier "IPv4 ARP resisted,
+reliably prevents cache poisoning in these unguarded trials. The tested filters prevent
+recorded poisoning. A possible extension-header/fragmentation bypass of the ND rule remains an untested
+hypothesis. The RA result is not proof of an ND-guard bypass. (An earlier "IPv4 ARP resisted,
 0/20" claim was an artefact of small N and was dropped after an N=100 re-run.)
 
 Caveats: software switches only (no ASIC/line-rate claims); single modern Linux victim
-(a non-RFC-6980 victim would show end-to-end `ehfrag` impact — planned); arm64 host (x86
+(testing a victim that accepts fragmented ND remains future work; impact is unmeasured); arm64 host (x86
 cross-check planned); trial order not randomised.

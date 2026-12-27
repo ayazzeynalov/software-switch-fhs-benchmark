@@ -9,9 +9,9 @@ Run: send one ehfrag rogue RA from the attacker; capture at the victim port; rea
      a COMPLETE rogue RA was delivered past the guard —
      ICMPv6 type 134, rogue prefix fd00:dead:beef::, router lifetime 1800.
 
-Interpretation: the RFC 7113 ehfrag construction delivers a fully-formed, actionable rogue RA
-to the victim past the nft RA-guard (the ICMPv6 type is in a non-first fragment, so the guard
-never sees it). Only the victim's RFC 6980 enforcement (drop fragmented ND) prevents end-to-end
-compromise; an endpoint that does not enforce RFC 6980 would install the attacker as its
-default router. This is the concrete evidence behind the "switch guard is not self-sufficient"
-claim.
+Reviewed interpretation (28 December 2026): the capture summary records fragments
+crossing the nft guard and reassembling into an RA structure. It does not establish
+that the packet satisfies all RA validity checks or would be accepted by another host.
+The previous packet review found a Hop Limit discrepancy in non-plain variants.
+Attributing endpoint rejection solely to RFC 6980 is therefore unsupported by this
+record. The observations above are retained; no experiment was rerun for this edit.

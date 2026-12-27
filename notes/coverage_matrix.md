@@ -1,5 +1,7 @@
 # RQ1 Coverage Matrix — First-Hop Security (FHS) on software switches
-Compiled 2026-12-25 from official documentation. "UNKNOWN" = official docs consulted did not state; not guessed.
+Compiled 2026-12-25 from documentation. Historical survey: product claims and sources
+were not independently reverified during the 27 December documentation review. Backend
+similarity alone does not establish identical behaviour across product configurations. "UNKNOWN" = official docs consulted did not state; not guessed.
 Legend per cell: control status / default / knob / doc.
 
 ## Column key (controls)
@@ -17,7 +19,7 @@ Across ALL rows: every FHS control that exists is DISABLED/opt-in by DEFAULT (no
 - C2 DHCPv6 guard / C3 ND inspection / C4 IPv6 SG / C5 DHCP snooping / C6 DAI / C7 IP SG: NO native — all must be hand-built in nft/ebtables (no DHCP-learned binding table).
 - C8 port/MAC security: YES (native) — `isolated`, `locked`+`mab`. Default off.
 - Docs: man bridge(8) (iproute2); nft(8)/nftables wiki (bridge family); kernel.org bridge docs.
-- NOTE: enforcement IS nftables/ebtables — a software test here generalises to any nft/ebtables-based NOS.
+- NOTE: nftables/ebtables is the filtering backend; applicability to another NOS requires checking its actual rules and configuration.
 
 ## (b) Open vSwitch — OpenFlow flow ACLs only; NO native FHS
 - No turnkey RA guard/DHCP snooping/DAI/source guard/port-security feature. Anti-spoofing must be expressed as OpenFlow flows (match in_port+dl_src+(arp/nw)_src, drop else) — the pattern OpenStack Neutron uses.
@@ -31,7 +33,7 @@ Across ALL rows: every FHS control that exists is DISABLED/opt-in by DEFAULT (no
 - C1 RA Guard: NO native (can drop ICMPv6 RA by hand). C2/C3/C4/C5/C6/C7: NO native.
 - C8 port/MAC security: Partial — MAC match in bridge firewall (not stateful port-security).
 - Docs: docs.vyos.io/en/latest/configuration/firewall/bridge.html (rolling/current).
-- NOTE: enforcement reduces to nftables (bridge family) underneath — generalises like (a).
+- NOTE: a related backend motivates further testing, but does not establish equivalent rule behaviour.
 
 ## (d) Incus — security.* NIC options; nftables on native Linux bridge
 - Bridged NIC options (all default FALSE, not required):
@@ -45,7 +47,7 @@ Across ALL rows: every FHS control that exists is DISABLED/opt-in by DEFAULT (no
 - C8 port/MAC security: YES — security.mac_filtering + security.port_isolation.
 - Implemented via nftables; requires native Linux bridge.
 - Docs: linuxcontainers.org/incus/docs/main/reference/devices_nic/ ; .../explanation/security/
-- NOTE: enforcement reduces to nftables — generalises like (a). (See CVE-2025-52890.)
+- NOTE: applicability depends on the generated rules, hooks, ordering and version; not tested here. (The existing notes cite CVE-2025-52890; verify the source before submission.)
 
 ## (e) libvirt nwfilter — ebtables + iptables/ip6tables; static MAC/IP binding (not DHCP-learned)
 - Opt-in: must `<filterref filter='...'/>` in the domain <interface> XML. Not on by default.

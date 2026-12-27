@@ -12,50 +12,41 @@ Everything here is a DRAFT for the author (Ayaz Zeynalov) to review, edit and ow
   neighbor discovery; nftables; Open vSwitch; software switches; reproducible measurement.
 - **Abstract:** see `paper.md` (copy verbatim at submission).
 
-## AI-use disclosure (draft — required by Springer/IFIP; put in Acknowledgements)
-> During this work the author used an AI assistant (Anthropic Claude, via Claude Code) for
-> laboratory automation, Python/shell scripting of the test harness, data tabulation, figure
-> generation, and drafting assistance. The author conceived the study, chose the research
-> questions and methodology, verified every result against the raw data, interpreted the
-> findings, and takes full responsibility for the content. No text was submitted without the
-> author's review. Dates of AI assistance: December 2026.
+## AI-use disclosure
+> Claude (Anthropic) assisted with experimental scripts, processing results, and preparing the report. I take responsibility for the project and its conclusions.
 
-(Check the target venue's exact wording requirement before submission; Springer requires the
-extent and purpose of AI use to be declared and prohibits listing AI as an author.)
+Codex assisted with documentation review and editing on 27–28 December 2026.
+The statement does not claim independent verification of every result. Check the recipient's
+disclosure requirements before submission.
 
 ## Ethics statement (draft)
-> All experiments were performed in a self-contained virtual laboratory (Linux network
-> namespaces inside a single container) with no connection to any production or third-party
-> network. The attacker, victim and gateway are synthetic hosts created by the published
-> scripts. The work evaluates the efficacy of defensive controls; it introduces no new
-> vulnerability. The `ehfrag` bypass is an instance of the evasion class already documented in
-> RFC 7113 (2014) applied to a naïvely written nftables/OpenFlow RA-guard rule, not a new
-> product vulnerability, so no coordinated vendor disclosure was required; the fragment-handling
-> differences observed are consistent with documented classifier behaviour. The author will
-> note, in the paper, the standard mitigations (full extension-header parsing / fragment
-> reassembly on the guard, RFC 6980 enforcement on endpoints).
+> Experiments were performed in a virtual laboratory using network namespaces inside a
+> container. The experimental hosts and switches were created by the lab scripts; production
+> and third-party systems were outside the experimental topology. The work evaluates defensive
+> filtering rules. The fragmentation evasion is based on the class described in RFC 7113;
+> the current evidence does not establish a new product vulnerability.
+
+Before submission, verify isolation, the scope of any disclosure obligations and the cited
+standards. This documentation review did not certify those points.
 
 ## Artifact-availability statement (draft)
-> The lab, attack/measurement scripts, configurations, raw CSVs and figures are available at
+> On publication, the lab, scripts, configurations, aggregate CSVs and figures will be available at
 > <GITHUB URL — author to create> and archived at <ZENODO DOI — author to mint>, under the
-> CC BY 4.0 licence. `REPRODUCE.md` brings up the lab and `./run_all.sh 20` regenerates all
+> repository licence (confirm archive terms before release). `REPRODUCE.md` brings up the lab and `./run_all.sh 20` regenerates all
 > results and figures.
 
-## Venue plan
-1. **Preprint now:** TechRxiv (free, no endorser needed, DOI in ~4 days). Cite on CV as
-   "[Preprint], under review", never as peer-reviewed.
-2. **Journal (pick one, both free + indexed):**
-   - **ACM SIGCOMM Computer Communication Review (CCR)** — measurement-friendly, artifact
-     norm, DBLP/Scopus, ~10-week review, no APC. Best fit for a reproducible measurement + tool.
-   - **Baltic Journal of Modern Computing** — free for EU/Estonian authors, Scopus+WoS-ESCI+
-     DBLP+DOAJ; lower prestige but zero cost and local.
-   - (Avoid Security & Communication Networks — dropped from Scopus.)
-3. Mint the Zenodo DOI from the GitHub repo before submission; put it in the artifact statement.
+## Submission route (not yet selected)
+Earlier project notes considered TechRxiv, ACM SIGCOMM Computer Communication Review and
+the Baltic Journal of Modern Computing. No route has been selected or verified by this
+documentation review. Check the recipient's current scope, format, fees, authorship and
+AI-disclosure requirements before submission. A preprint should be labelled as a preprint;
+"under review" applies only after an actual review submission.
 
 ## Pre-submission checklist
 - [ ] Author reads `paper.md` and every script; can explain and defend the methodology.
 - [ ] Fill corresponding email + GitHub/Zenodo URLs.
-- [ ] Re-run `./run_all.sh 20` on a clean checkout; confirm the tables match `results/`.
+- [ ] Resolve the RA packet-validity issue in `../PROJECT_STATUS.md` before relying on endpoint-rejection claims.
+- [ ] Re-run the documented campaigns on a clean checkout and retain per-trial evidence.
 - [ ] Read in full the two sources currently flagged abstract-only in the lab notes.
 - [ ] (Optional, strengthens the paper) add the non-RFC-6980 victim and VLAN 0/LLC-SNAP
       experiments the author decided to run with supervision.
@@ -66,8 +57,9 @@ extent and purpose of AI use to be declared and prohibits listing AI as an autho
 > We submit a reproducible measurement study of first-hop security on software switches. We
 > show that modern nftables- and Open vSwitch-based RA guards resist the classic single
 > extension-header evasion but are bypassed by an RFC 7113 extension-header-plus-fragmentation
-> packet, and that endpoint RFC 6980 enforcement is the only remaining backstop. We show that
+> packet in the recorded trials. The endpoint does not install rogue RA state, but packet
+> validity needs further validation before attributing that outcome to a specific defence. We show that
 > an unsolicited IPv6 Neighbor Advertisement with the Override flag poisons a current Linux host
-> in every trial, so the (equally bypassable) switch-side ND guard is load-bearing, and release
+> in every trial, while the tested ND guard prevents recorded poisoning. We provide
 > a lab and one-command reproduction. We believe this updates a decade-old picture of software-switch
 > FHS and is of practical interest to operators of virtualised and container networks.
