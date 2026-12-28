@@ -258,7 +258,6 @@ and validation of RA packet fields and endpoint rejection. An ND-guard evasion r
 
 ## Acknowledgements
 Claude (Anthropic) assisted with experimental scripts, processing results, and preparing the report. I take responsibility for the project and its conclusions.
-Codex assisted with documentation review and editing.
 
 ## Reproducibility
 All code (attack library, per-platform harnesses), configurations, and aggregate measurement CSVs are in the

@@ -51,7 +51,6 @@ an endpoint that accepts fragmented ND; and an evasion campaign against the ND g
 
 ## Authorship and tools
 Ayaz Zeynalov is the named author. Claude (Anthropic) assisted with experimental scripts, processing results, and preparing the report. I take responsibility for the project and its conclusions.
-Codex assisted with documentation review and editing on 27–28 December 2026.
 This review checked documentation against saved data; it did not rerun network experiments.
 
 ## Text editing

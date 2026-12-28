@@ -38,7 +38,7 @@ The RA packet-validity issue noted in `PROJECT_STATUS.md` limits interpretation 
   or container this repo creates.
 - This is **defensive / evaluative** research: we measure whether documented defences hold,
   not to attack anyone. Nothing here authorises use against systems you do not own.
-- Claude (Anthropic) assisted with experimental scripts, processing results, and preparing the report. I take responsibility for the project and its conclusions. Codex assisted with documentation review and editing. See `paper/SUBMISSION.md`.
+- Claude (Anthropic) assisted with experimental scripts, processing results, and preparing the report. I take responsibility for the project and its conclusions. See `paper/SUBMISSION.md`.
 
 ## Layout
 - `lab/`      topology + per-platform switch configs (netns / containerlab)

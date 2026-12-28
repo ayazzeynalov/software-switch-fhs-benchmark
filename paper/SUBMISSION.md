@@ -15,7 +15,6 @@ Everything here is a DRAFT for the author (Ayaz Zeynalov) to review, edit and ow
 ## AI-use disclosure
 > Claude (Anthropic) assisted with experimental scripts, processing results, and preparing the report. I take responsibility for the project and its conclusions.
 
-Codex assisted with documentation review and editing on 27–28 December 2026.
 The statement does not claim independent verification of every result. Check the recipient's
 disclosure requirements before submission.
 
