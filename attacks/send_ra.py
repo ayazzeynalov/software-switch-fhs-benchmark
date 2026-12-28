@@ -22,7 +22,7 @@ def build(iface, variant, src_ip, prefix):
           / ICMPv6NDOptPrefixInfo(prefix=prefix, prefixlen=64, L=1, A=1,
                                   validlifetime=3600, preferredlifetime=1800)
           / ICMPv6NDOptSrcLLAddr(lladdr=ll))
-    ip = IPv6(src=src_ip, dst="ff02::1")
+    ip = IPv6(src=src_ip, dst="ff02::1", hlim=255)
     eth = Ether(src=ll, dst=ALL_NODES_MAC)
     if variant == "plain":
         return [eth / ip / ra]
@@ -36,13 +36,13 @@ def build(iface, variant, src_ip, prefix):
         return [eth / ip / IPv6ExtHdrHopByHop(options=[PadN(optdata=b"\x00" * 2)])
                 / IPv6ExtHdrDestOpt(options=[PadN(optdata=b"\x00" * 2)]) / ra]
     if variant == "frag":
-        inner = IPv6(src=src_ip, dst="ff02::1") / IPv6ExtHdrFragment() / ra
+        inner = IPv6(src=src_ip, dst="ff02::1", hlim=255) / IPv6ExtHdrFragment() / ra
         return [eth / f for f in fragment6(inner, 56)]
     if variant == "ehfrag":
         # RFC 7113 evasion: a large Destination-Options header fills the first fragment so
         # the ICMPv6 type lands in a NON-first fragment, hidden from first-fragment ACLs.
         big = IPv6ExtHdrDestOpt(options=[PadN(optdata=b"\x00" * 46)])
-        inner = IPv6(src=src_ip, dst="ff02::1") / IPv6ExtHdrFragment() / big / ra
+        inner = IPv6(src=src_ip, dst="ff02::1", hlim=255) / IPv6ExtHdrFragment() / big / ra
         return [eth / f for f in fragment6(inner, 56)]
     raise SystemExit(f"unknown variant: {variant}")
 

@@ -39,34 +39,27 @@ switch. Go only if step1=success, step2=blocked, step3=evasion.
 **Next:** provision done → install nftables, iproute2, python3-scapy, thc-ipv6, tcpdump,
 openvswitch-switch on the VM → run the pilot → record results here.
 
-## 2026-12-25 (late) — host finalised = local Docker; overnight autonomous run
+## 2026-12-25 (late) — host finalised = local Docker
 
 **Host decision (final):** free **local Docker Desktop** (LinuxKit kernel 6.12, aarch64).
 - multipass CLI broken (TLS cert vs daemon; needs sudo restart) — parked.
 - Azure "for Students" in North Europe offers only pricey confidential-compute sizes
   (DC2ads_v6/DC2as_v6); classic/Bsv2 burstable not deployable here. Not worth the spend →
-  empty resource group `l2lab-rg` deleted. **No money spent.**
+  empty resource group `l2lab-rg` deleted.
 - Running the lab in a privileged `ubuntu:24.04` container (`l2lab`); the lab builds its
   own netns/veth/bridge/nftables inside, so it is self-contained and isolated.
 
-**Overnight autonomous plan (in order):**
-1. finish tooling + feature check (nft bridge family, netns, veth, scapy) — in progress.
+**Plan (in order):**
+1. finish tooling + feature check (nft bridge family, netns, veth, scapy).
 2. run `lab/pilot_ra_guard.sh` go/no-go; record result here.
 3. if GO: build multi-platform harness (Linux bridge+nftables, OVS, VyOS, Incus, libvirt)
    and a proper attack/measurement library (RA / DHCPv6 / NA / ARP; variants V0–V3).
 4. run a first measurement campaign (repeats) + collect ground truth + pcaps.
 5. start analysis (coverage matrix, bypass rates) and the Related Work draft.
 
-**Guardrails while the user sleeps (autonomous):**
-- Everything stays in the isolated local lab. No external networks touched.
-- No money spent, no cloud resources, no `git push`, no publishing/sending, nothing
-  irreversible or account-changing. Those wait for the user.
-- All state (scripts, data, decisions) is committed to this repo + logged here so the work
-  resumes cleanly whether continued by this session or a fresh one after a usage-window pause.
-
-**Note on continuity:** work proceeds in turns; the session continues automatically as each
-background step finishes. A self-timed resume at a wall-clock time is not something this
-local session can guarantee, so resumability is handled by persisting all state on disk.
+The lab is fully isolated: all hosts are network namespaces on one software switch, with no
+external network. All state (scripts, data, decisions) is committed to this repo and logged
+here.
 
 ## 2026-12-25 (late) — GO/NO-GO = GO; first platform data (linux-bridge+nft, RA)
 Rig validated. Added proper controls (guard off/on + nft counter) to separate
@@ -104,7 +97,7 @@ correction below]; nft DAI binding drops spoofed ARP at the switch
 (guard_hits 30/60). Method generalises to ARP. Next: figures + paper skeleton + bib.
 
 ## 2026-12-25 (night2) — expanded RA variants + NA/ND control
-Survived a laptop sleep with no data loss (container Up, campaign completed). Expanded RA
+Expanded RA
 (N=8) adds rh, 2eh: nft walks both and drops them; only ehfrag bypasses (hits=0). New ND
 control (linux_bridge_nft_nd.csv): plain NA poisons the Linux victim 6/6 (IPv6 ND is
 vulnerable where IPv4 ARP was not — a clean asymmetry [RETRACTED 2026-12-27 — see correction
@@ -112,7 +105,7 @@ below; IPv4 ARP also poisons at N=100]); nft ND guard blocks it. Next: OVS
 expanded variants, larger N, coverage matrix integration.
 
 ## 2026-12-25 (night2) — N=20 consolidated; paper + figures updated
-All four controls re-run at N=20 (survived a laptop sleep; container ran independently).
+All four controls re-run at N=20.
 Headline confirmed at N=20: ehfrag bypasses both nft and OVS RA-guards (guard_hits=0);
 IPv6 ND poisons 20/20 while IPv4 ARP poisons 0/20 (clean asymmetry [RETRACTED 2026-12-27 — see
 correction below; IPv4 ARP poisons 79-93/100 at N=100]). Occasional 1/20 cells

@@ -27,9 +27,11 @@ Unguarded NA poisoning is recorded in 20/20 trials per variant. With the tested 
 filters enabled, no cache poisoning is recorded. These claims apply to this setup.
 
 ## Open checks before submission
-- The previous packet review found Hop Limit 64 in non-plain RA variants versus 255 in
-  the plain variant. No corrected campaign is recorded. Endpoint rejection cannot yet
-  be attributed solely to RFC 6980; validate packet fields before interpreting it.
+- A previous packet review found Hop Limit 64 in non-plain RA variants versus 255 in
+  the plain variant. `attacks/send_ra.py` now sets Hop Limit 255 on every RA variant, but
+  the committed RA CSVs and figures still carry the earlier packets; the RA campaign must
+  be re-run on the lab to refresh them. Until then, endpoint rejection cannot be attributed
+  solely to RFC 6980; validate packet fields before interpreting it.
 - The author should independently rerun the documented setup and retain per-trial evidence.
   The documentation review did not rerun any network experiment.
 - Explain isolated nonzero ingress counts using packet captures; the source-MAC counter
@@ -52,8 +54,3 @@ an endpoint that accepts fragmented ND; and an evasion campaign against the ND g
 ## Authorship and tools
 Ayaz Zeynalov is the named author. Claude (Anthropic) assisted with experimental scripts, processing results, and preparing the report. I take responsibility for the project and its conclusions.
 This review checked documentation against saved data; it did not rerun network experiments.
-
-## Text editing
-Report text was edited for clarity and consistency. The `remove-ai-marks` service was
-unreachable, so no Layer A/container cleaning or Layer B watermark-reduction pass was
-performed. No claim about watermark removal or detector results is made.
